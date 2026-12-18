@@ -26,7 +26,7 @@ def test_sequence_head_tags_are_read(tmp_path):
     xsq = tmp_path / "s.xsq"
     xsq.write_text(
         "<xsequence><head><version>2026.14</version><author>Vendor</author><author-email/>"
-        "<song>It&amp;apos;s Song</song><artist>Artist</artist><sequenceTiming>25 ms</sequenceTiming>"
+        "<song>It&amp;amp;apos;s Song</song><artist>Artist</artist><sequenceTiming>25 ms</sequenceTiming>"
         "<sequenceDuration>12.5</sequenceDuration></head><ElementEffects/></xsequence>"
     )
     seq = load_sequence(xsq)

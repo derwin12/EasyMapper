@@ -46,6 +46,16 @@ def _frame_ms(text: str | None) -> int:
     return int(digits) if digits else 50
 
 
+def _unescape(text: str) -> str:
+    """Some vendors' files carry entities escaped more than once ("It&amp;amp;apos;s")."""
+    for _ in range(4):
+        plain = html.unescape(text)
+        if plain == text:
+            break
+        text = plain
+    return text
+
+
 META_TAGS = ("song", "artist", "album", "author", "author-email", "author-website", "MusicURL", "comment", "version",
              "sequenceType")
 
@@ -82,6 +92,5 @@ def load_sequence(xsq: str | Path) -> SequenceInfo:
                 key = c.get("name") or c.tag
                 parts[key] = parts.get(key, 0) + n
         sources.append(SourceElement(name, len(el.findall("EffectLayer")), count, subs, parts))
-    # some vendors' files carry entities escaped twice ("It&amp;apos;s")
-    meta = {t: html.unescape((head.findtext(t) or "").strip()) for t in META_TAGS} if head is not None else {}
+    meta = {t: _unescape((head.findtext(t) or "").strip()) for t in META_TAGS} if head is not None else {}
     return SequenceInfo(xsq, media, frame_ms, duration, sources, timing, {k: v for k, v in meta.items() if v})
