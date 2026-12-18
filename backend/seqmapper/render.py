@@ -70,8 +70,8 @@ def run_headless(xlights: Path, stage: Stage, xsq: Path, out_dir: Path, timeout:
     if code != 0 and not log.strip():
         log = f"xLights exited with code {code} and printed nothing; its own log has the reason."
         if sys.platform == "darwin":
-            log += (" On macOS the sandboxed xLights can only read folders it has opened before: set SEQMAPPER_WORK"
-                    " to a folder inside your show or fseq folder.")
+            log += (" On macOS the sandboxed xLights can only read folders it has opened before: open this show folder"
+                    " in xLights once, then render again.")
     fseq = out_dir / (xsq.stem + ".fseq")
     ok = code == 0 and fseq.is_file()
     return RenderResult(ok, code, fseq if fseq.is_file() else None, time.monotonic() - start, log)

@@ -48,7 +48,8 @@ def _mac_pick(kind: str, here) -> str:
     import subprocess
     prompt = {"folder": "Your xLights show folder", "xlights": "Find xLights"}.get(kind, "Vendor sequence")
     verb = "choose folder" if kind == "folder" else "choose file"
-    loc = f' default location (POSIX file "{here}")' if here else ""
+    quoted = str(here).replace("\\", "\\\\").replace('"', '\\"') if here else ""     # a folder name may hold a quote
+    loc = f' default location (POSIX file "{quoted}")' if here else ""
     script = f'tell application "System Events" to activate\nPOSIX path of ({verb} with prompt "{prompt}"{loc})'
     r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
     return r.stdout.strip().rstrip("/") if r.returncode == 0 and r.stdout.strip() else ""

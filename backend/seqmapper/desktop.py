@@ -1,6 +1,6 @@
 """EasyMapper as a desktop app: the same server, shown in a window of its own instead of a browser tab.
 
-Run as `seqmapper-app`, or as the packaged EasyMapper.exe. Without a window library it opens the browser instead.
+Run as `seqmapper-app`, or as the packaged EasyMapper.exe / EasyMapper.app. Without a window library it opens the browser instead.
 """
 from __future__ import annotations
 
@@ -67,6 +67,8 @@ def run() -> None:
     def dialog(kind: str, start: Path | None) -> str:    # the window's own picker, in front of the app
         if kind == "folder":
             got = window.create_file_dialog(webview.FileDialog.FOLDER, directory=str(start or ""))
+        elif kind == "xlights" and sys.platform == "darwin":     # xLights.app: no file type to filter on
+            got = window.create_file_dialog(webview.FileDialog.OPEN, directory=str(start or "/Applications"))
         elif kind == "xlights":
             got = window.create_file_dialog(webview.FileDialog.OPEN, directory=str(start or ""),
                                             file_types=("xLights (xLights.exe)", "All files (*.*)"))

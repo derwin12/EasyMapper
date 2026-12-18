@@ -87,18 +87,13 @@ npm run build
 
 ### macOS
 
-Run it from source as above (`.venv/bin/seqmapper`). The sandboxed xLights can only read folders it has opened
-before, so point the working folder inside your show or fseq folder, or every render fails at once:
+Run it from source as above (`.venv/bin/seqmapper`). Browse uses the Finder's own file and folder chooser.
+xLights is sandboxed on a Mac and can only read folders it has opened before, so EasyMapper unpacks and renders
+inside your show folder (see below). If a render still fails at once, open that show folder in xLights once.
 
-```bash
-SEQMAPPER_WORK="/path/to/your/show/_easymapper" .venv/bin/seqmapper
-```
+### The desktop app (EasyMapper.exe / EasyMapper.app)
 
-Browse uses the Finder's own file and folder chooser.
-
-### The desktop app (EasyMapper.exe)
-
-One Windows program with its own window: no Python or Node needed to run it. It uses the xLights you
+One program with its own window, for Windows or Mac: no Python or Node needed to run it. It uses the xLights you
 have installed, as the browser version does.
 
 ```powershell
@@ -106,10 +101,17 @@ backend\.venv\Scripts\pip install -e "backend[app]"
 backend\.venv\Scripts\python packaging\build_app.py      # -> dist\EasyMapper.exe
 ```
 
-Releases are built by GitHub Actions (`.github/workflows/release.yml`): push a tag such as `v0.2.0` and the
-tested `EasyMapper.exe` is attached to a new GitHub Release. *Run workflow* by hand builds it without releasing.
+On a Mac the same command (`backend/.venv/bin/python packaging/build_app.py`) makes `dist/EasyMapper.app` and
+`dist/EasyMapper-mac.zip`. Each system's app has to be built on that system.
 
-If xLights is installed somewhere unusual, the page shows **Find xLights…**; the program you pick is remembered.
+Releases are built by GitHub Actions (`.github/workflows/release.yml`): push a tag such as `v0.2.0` and the
+tested `EasyMapper.exe` and `EasyMapper-mac.zip` (Apple Silicon) are attached to a new GitHub Release. *Run
+workflow* by hand builds both without releasing. The Mac app is not signed by Apple: the first start needs
+*System Settings > Privacy & Security > Open Anyway*.
+xLights runs sandboxed on a Mac and may only read folders opened in it, so there the app unpacks and renders in a
+hidden `.easymapper` folder inside your show folder (cleared after a day) instead of its own working folder.
+
+If xLights is installed somewhere unusual, the page shows **Find xLights…**; the program you pick (on a Mac, `xLights.app`) is remembered.
 
 `seqmapper-app` runs the same window from source. Without a window library it opens your browser instead.
 A log goes to `%LOCALAPPDATA%\seqmapper\easymapper.log`.

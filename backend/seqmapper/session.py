@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import shutil
+import sys
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -164,7 +166,7 @@ class Session:
             raise RuntimeError("A render is already running")
         xlights = find_xlights()
         if xlights is None:
-            raise RuntimeError("xLights was not found: use Find xLights… at the top of the page to point to xLights.exe")
+            raise RuntimeError("xLights was not found: use Find xLights… at the top of the page to point to xLights")
         self.render = RenderJob(state="running")
         threading.Thread(target=self._render, args=(xlights,), daemon=True).start()
 
@@ -197,6 +199,29 @@ class Session:
             job.state = "failed"
 
 
+IN_SHOW = ".easymapper"        # on a Mac: the sessions' folder inside the show folder
+
+
+def sessions_dir(show_dir: Path, mac: bool | None = None) -> Path:
+    """Where each session unpacks its sequence and renders.
+
+    On a Mac, xLights runs sandboxed and may only read folders the user opened in it, so the work goes in a hidden
+    folder inside the show folder (which xLights can read); sessions there older than a day are cleared away.
+    Elsewhere it is the app's own working folder.
+    """
+    if not (sys.platform == "darwin" if mac is None else mac):
+        return work_dir() / "sessions"
+    root = Path(show_dir) / IN_SHOW / "sessions"
+    root.mkdir(parents=True, exist_ok=True)
+    for old in root.iterdir():
+        try:
+            if old.is_dir() and time.time() - old.stat().st_mtime > 86400:
+                shutil.rmtree(old, ignore_errors=True)
+        except OSError:
+            pass
+    return root
+
+
 class SessionStore:
     def __init__(self) -> None:
         self._sessions: dict[str, Session] = {}
@@ -204,7 +229,7 @@ class SessionStore:
     def create(self, show_dir: str) -> Session:
         layout = load_layout(show_dir)
         sid = uuid.uuid4().hex[:12]
-        d = work_dir() / "sessions" / sid
+        d = sessions_dir(layout.show_dir) / sid
         d.mkdir(parents=True, exist_ok=True)
         s = Session(sid, d, layout)
         self._sessions[sid] = s

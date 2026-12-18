@@ -5,7 +5,8 @@ import os
 from pathlib import Path
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .api import router
@@ -20,6 +21,17 @@ UI_DIST = (Path(sys._MEIPASS) / "frontend_dist" if getattr(sys, "frozen", False)
 def create_app() -> FastAPI:
     app = FastAPI(title="EasyMapper")
     app.include_router(router)
+
+    @app.exception_handler(Exception)
+    async def failed(request: Request, exc: Exception) -> JSONResponse:
+        # the sequence and layout go into the log above the traceback, and to the page with the error itself
+        from .api import error_context
+        try:
+            context = error_context(request.url.path)
+        except Exception as e:                  # never let the report itself hide the real error
+            context = f"(context unavailable: {e!r})"
+        print(f"ERROR while working on:\n{context}\n{type(exc).__name__}: {exc}", flush=True)
+        return JSONResponse({"detail": f"{type(exc).__name__}: {exc}\n\n{context}"}, status_code=500)
     if UI_DIST.is_dir():
         app.mount("/", StaticFiles(directory=UI_DIST, html=True), name="ui")
     return app
