@@ -92,3 +92,7 @@ button.link:hover { color: var(--accent); }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 .map svg g.blink { animation: blink 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .map svg g.blink { animation: none; } }
+.songinfo { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; margin: 8px 0 0; }
+.songinfo dt { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.songinfo dd { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+.songinfo a { color: var(--accent); }

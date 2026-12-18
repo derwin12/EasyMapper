@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api";
 import { CoverageMap } from "./components/CoverageMap";
 import { MappingTable } from "./components/MappingTable";
+import { SongInfo } from "./components/SongInfo";
 import type { Health, Mapping, Preview, Session, Shapes } from "./types";
 
 const NAME = document.title;        // set in index.html
@@ -84,32 +85,29 @@ export default function App() {
     setBusy(kind === "folder" ? "Pick your show folder…" : "Pick a vendor sequence…");
     try {
       const { path } = await api.pick(kind, kind === "folder" ? showDir : seqPath || showDir);
-      if (path) (kind === "folder" ? setShowDir : setSeqPath)(path);
+      setBusy("");
+      if (!path) return;
+      const show = kind === "folder" ? path : showDir;
+      const seq = kind === "folder" ? seqPath : path;
+      (kind === "folder" ? setShowDir : setSeqPath)(path);
+      if (show.trim() && seq.trim()) await mapSong(show, seq);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
-    } finally {
       setBusy("");
     }
   };
 
-  const openAll = () =>
+  // Map = open the show folder (again only when it changed), unpack the sequence and auto map it.
+  const mapSong = (show = showDir, seq = seqPath) =>
     run("Opening…", async () => {
-      localStorage.setItem("showDir", showDir);
-      let s = await api.createSession(showDir.trim());
-      setSession(s);
-      if (seqPath.trim()) {
-        setBusy("Unpacking sequence…");
-        s = await api.loadSequence(s.id, seqPath.trim());
+      localStorage.setItem("showDir", show.trim());
+      let s = session;
+      if (!s || s.showDir !== show.trim()) {
+        s = await api.createSession(show.trim());
         setSession(s);
-        setBusy("Auto mapping…");
-        s = await api.automap(s.id);
       }
-      return s;
-    });
-
-  const loadSeq = () =>
-    run("Unpacking sequence…", async () => {
-      const s = await api.loadSequence(session!.id, seqPath.trim());
+      setBusy("Unpacking sequence…");
+      s = await api.loadSequence(s.id, seq.trim());
       setSession(s);
       setBusy("Auto mapping…");
       return api.automap(s.id);
@@ -165,18 +163,16 @@ export default function App() {
           </label>
         </div>
         <div className="row">
-          <button className="primary" disabled={!!busy || !showDir} onClick={openAll}>
-            {session ? "Reopen" : "Open & auto map"}
+          <button className="primary" disabled={!!busy || !showDir.trim() || !seqPath.trim()} onClick={() => mapSong()}>
+            Map
           </button>
-          {session && (
-            <button disabled={!!busy || !seqPath} onClick={loadSeq}>Load another sequence</button>
-          )}
           {busy && <span className="muted">{busy}</span>}
         </div>
       </section>
 
       {session && seq && (
         <>
+          <SongInfo seq={seq} />
           <section className="stats">
             <div><b>{session.coverage.reached}</b> / {session.coverage.models}<span>of your models get effects</span></div>
             <div><b>{Math.round((100 * session.effects.used) / Math.max(1, session.effects.total))}%</b><span>of vendor effects used</span></div>

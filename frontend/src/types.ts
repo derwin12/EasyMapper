@@ -31,6 +31,7 @@ export interface Session {
     durationS: number;
     media: string;
     timingTracks: string[];
+    info: Record<string, string>;
     sources: Source[];
   };
   mapping: Mapping;

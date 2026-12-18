@@ -63,6 +63,7 @@ def _summary(s: Session) -> dict:
             "durationS": seq.duration_s,
             "media": seq.media_file,
             "timingTracks": seq.timing_tracks,
+            "info": seq.meta,
             "sources": [
                 {"name": n, "effects": e, "parent": n.partition("/")[0] if n not in names else None}
                 for names in [{x.name for x in seq.sources}] for n, e in rows.items()
