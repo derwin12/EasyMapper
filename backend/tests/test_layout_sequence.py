@@ -26,9 +26,9 @@ def test_sequence_head_tags_are_read(tmp_path):
     xsq = tmp_path / "s.xsq"
     xsq.write_text(
         "<xsequence><head><version>2026.14</version><author>Vendor</author><author-email/>"
-        "<song>Song</song><artist>Artist</artist><sequenceTiming>25 ms</sequenceTiming>"
+        "<song>It&amp;apos;s Song</song><artist>Artist</artist><sequenceTiming>25 ms</sequenceTiming>"
         "<sequenceDuration>12.5</sequenceDuration></head><ElementEffects/></xsequence>"
     )
     seq = load_sequence(xsq)
-    assert seq.meta == {"version": "2026.14", "author": "Vendor", "song": "Song", "artist": "Artist"}
+    assert seq.meta == {"version": "2026.14", "author": "Vendor", "song": "It's Song", "artist": "Artist"}
     assert seq.frame_ms == 25 and seq.duration_s == 12.5
