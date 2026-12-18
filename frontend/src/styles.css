@@ -92,3 +92,12 @@ button.link:hover { color: var(--accent); }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 .map svg g.blink { animation: blink 0.9s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .map svg g.blink { animation: none; } }
+
+.addtarget { position: relative; display: inline-block; }
+.addlist { position: absolute; z-index: 20; top: 100%; left: 0; width: 420px; max-height: 360px; overflow-y: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.addkinds { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.addkinds button { padding: 2px 8px; font-size: 0.8rem; }
+.addkinds button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.addopt { display: flex; justify-content: space-between; gap: 10px; padding: 4px 6px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+.addopt.cur { background: #26262c; }
+.addcount { font-size: 0.75rem; padding: 4px 6px 0; }

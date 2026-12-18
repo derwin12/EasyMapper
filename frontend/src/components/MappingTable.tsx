@@ -1,5 +1,6 @@
-import { memo, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { sourceColor } from "../colors";
+import { AddTarget } from "./AddTarget";
 import type { ChoiceInfo, Mapping, Source, Target } from "../types";
 
 interface Props {
@@ -13,20 +14,6 @@ interface Props {
   ignored: string[];
   onIgnore: (source: string, ignored: boolean) => void;
 }
-
-/** Every model, group and submodel as suggestions; kept apart because hovering re-renders the table. */
-const TargetList = memo(function TargetList({ targets }: { targets: Target[] }) {
-  return (
-    <datalist id="targets">
-      {targets.map((t) => (
-        <option key={t.name} value={t.name}>
-          {t.isGroup ? "Group" : t.kind}
-        </option>
-      ))}
-      {targets.flatMap((t) => t.submodels.map((s) => <option key={`${t.name}/${s}`} value={`${t.name}/${s}`}>Submodel</option>))}
-    </datalist>
-  );
-});
 
 /** One row per vendor source; each can go to several of the user's models/groups. */
 export function MappingTable({ sources, targets, mapping, choices, highlight, onHighlight, onChange, ignored, onIgnore }: Props) {
@@ -82,7 +69,6 @@ export function MappingTable({ sources, targets, mapping, choices, highlight, on
           <input type="checkbox" checked={showParts} onChange={(e) => setShowParts(e.target.checked)} /> Show submodels ({sources.filter((s) => s.parent).length})
         </label>
       </div>
-      <TargetList targets={targets} />
       <table className="mapping">
         <thead>
           <tr>
@@ -120,23 +106,7 @@ export function MappingTable({ sources, targets, mapping, choices, highlight, on
                       </span>
                     );
                   })}
-                  <input
-                    className="add"
-                    list="targets"
-                    placeholder="+ add"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        assign(s.name, e.currentTarget.value);
-                        e.currentTarget.value = "";
-                      }
-                    }}
-                    onChange={(e) => {
-                      if (targetNames.has(e.currentTarget.value)) {
-                        assign(s.name, e.currentTarget.value);
-                        e.currentTarget.value = "";
-                      }
-                    }}
-                  />
+                  <AddTarget targets={targets} mapping={mapping} taken={mapped} onPick={(t) => assign(s.name, t)} />
                   {!s.parent && (
                     <button className="link" title="Leave this vendor prop and its submodels out of auto map" onClick={() => onIgnore(s.name, !isIgnored(s))}>
                       {isIgnored(s) ? "use again" : "ignore"}
