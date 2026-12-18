@@ -22,22 +22,25 @@ export function AddTarget({ targets, mapping, taken, onPick }: Props) {
   const [cursor, setCursor] = useState(0);
   const box = useRef<HTMLDivElement>(null);
 
+  // Built and filtered only while this row's list is open: the table has a box per row and re-renders on every hover.
   const options = useMemo<Option[]>(
-    () => [
+    () => open ? [
       ...targets.map((t) => ({ name: t.name, kind: (t.isGroup ? "group" : "prop") as Kind, label: t.isGroup ? "Group" : t.kind })),
       ...targets.flatMap((t) => t.submodels.map((s) => ({ name: `${t.name}/${s}`, kind: "part" as Kind, label: "Submodel" }))),
-    ],
-    [targets],
+    ] : [],
+    [targets, open],
   );
 
-  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
-  const hits = options.filter(
-    (o) =>
-      (kind === "all" || o.kind === kind) &&
-      !taken.includes(o.name) &&
-      (!onlyEmpty || !(mapping[o.name]?.length)) &&
-      words.every((w) => o.name.toLowerCase().includes(w)),
-  );
+  const hits = useMemo(() => {
+    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+    return options.filter(
+      (o) =>
+        (kind === "all" || o.kind === kind) &&
+        !taken.includes(o.name) &&
+        (!onlyEmpty || !(mapping[o.name]?.length)) &&
+        words.every((w) => o.name.toLowerCase().includes(w)),
+    );
+  }, [options, text, kind, taken, onlyEmpty, mapping]);
   const shown = hits.slice(0, MAX);
 
   const pick = (name: string) => {
