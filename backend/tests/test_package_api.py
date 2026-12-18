@@ -56,3 +56,33 @@ def test_api_flow_without_render(show_dir, vendor_xsq, tmp_path):
     assert s["mapping"] == {"Mega Tree/Star Ring": ["MegaTree/Star"]}
     r = client.put(f"/api/sessions/{sid}/mapping", json={"mapping": {"Mega Tree/Nope": "MegaTree/Star"}})
     assert r.status_code == 400
+
+
+def test_a_failed_request_names_the_sequence_and_layout(show_dir, vendor_xsq, monkeypatch, capsys):
+    from seqmapper.session import Session
+
+    def broken(self, hints=None):
+        raise ZeroDivisionError("division by zero")
+    monkeypatch.setattr(Session, "run_automap", broken)
+    client = TestClient(create_app(), raise_server_exceptions=False)
+    sid = client.post("/api/sessions", json={"show_dir": str(show_dir)}).json()["id"]
+    client.post(f"/api/sessions/{sid}/sequence", json={"path": str(vendor_xsq)})
+    res = client.post(f"/api/sessions/{sid}/automap")
+    assert res.status_code == 500
+    detail, log = res.json()["detail"], capsys.readouterr().out
+    for text in ("ZeroDivisionError", vendor_xsq.name, str(show_dir), "EasyMapper"):
+        assert text in detail and text in log                   # on the page and in the log
+
+
+def test_mac_sessions_live_in_the_show_folder_and_old_ones_are_cleared(tmp_path):
+    import os
+    import time
+    from seqmapper.session import IN_SHOW, sessions_dir
+    root = sessions_dir(tmp_path, mac=True)
+    assert root == tmp_path / IN_SHOW / "sessions"      # xLights, sandboxed on a Mac, can read the show folder
+    old, new = root / "old", root / "new"
+    old.mkdir(), new.mkdir()
+    os.utime(old, (time.time() - 2 * 86400,) * 2)
+    sessions_dir(tmp_path, mac=True)
+    assert not old.exists() and new.exists()
+    assert sessions_dir(tmp_path, mac=False) != root

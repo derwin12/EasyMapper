@@ -41,7 +41,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 .grow { flex: 1; min-width: 0; }
 .small { font-size: 0.85rem; }
 .warn { color: var(--low); }
-.error { background: #2a1212; border: 1px solid #6b2a2a; color: #ffb4b4; padding: 8px 12px; border-radius: 7px; }
+.error { background: #2a1212; border: 1px solid #6b2a2a; color: #ffb4b4; padding: 8px 12px; border-radius: 7px; white-space: pre-wrap; user-select: text; }
 .error-text { color: #ff8a8a; }
 .notice { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #2a2410; border: 1px solid #6b5a22; color: #f3dca0; padding: 8px 12px; border-radius: 7px; margin-bottom: 12px; }
 label.check { display: flex; align-items: center; gap: 6px; }
@@ -96,3 +96,12 @@ button.link:hover { color: var(--accent); }
 .songinfo dt { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .songinfo dd { margin: 0; font-size: 0.9rem; overflow-wrap: anywhere; }
 .songinfo a { color: var(--accent); }
+
+.addtarget { position: relative; display: inline-block; }
+.addlist { position: absolute; z-index: 20; top: 100%; left: 0; width: 420px; max-height: 360px; overflow-y: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 8px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.addkinds { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.addkinds button { padding: 2px 8px; font-size: 0.8rem; }
+.addkinds button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.addopt { display: flex; justify-content: space-between; gap: 10px; padding: 4px 6px; border-radius: 5px; cursor: pointer; font-size: 0.85rem; }
+.addopt.cur { background: #26262c; }
+.addcount { font-size: 0.75rem; padding: 4px 6px 0; }

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 from . import __version__, shapes
 from .automap import _normaliser
-from .config import LAYOUT_FILE, dev_defaults, find_xlights, is_xlights, save_setting
+from .config import LAYOUT_FILE, dev_defaults, find_xlights, is_xlights, save_setting, xlights_binary
 from .layout import Layout
 from .remap import normalize_mapping
 from .session import Session, SessionStore
@@ -34,6 +34,31 @@ class AutoMapIn(BaseModel):
 
 class MappingIn(BaseModel):
     mapping: dict[str, str | list[str]]
+
+
+def error_context(path: str) -> str:
+    """What the app was working on when a request failed: which sequence, which layout, which version.
+
+    Written above the traceback in the log, and shown on the page, so a pasted error says what to reproduce.
+    """
+    import platform
+    import re
+    lines = [f"EasyMapper {__version__} on {platform.system()} {platform.release()}, Python {platform.python_version()}",
+             f"Request: {path}"]
+    xl = find_xlights()
+    lines.append(f"xLights: {xl or 'not found'}")
+    m = re.match(r"/api/sessions/([^/]+)", path)
+    s = store.get(m[1]) if m else None
+    if s is not None:
+        lines.append(f"Show folder: {s.layout.show_dir}")
+        if s.package is not None:
+            pkg = s.package
+            lines += [f"Sequence picked: {pkg.source}",
+                      f"Sequence file: {pkg.xsq.name}",
+                      f"Vendor layout: {pkg.vendor_layout.name if pkg.vendor_layout else 'none in the package'}"]
+        else:
+            lines.append("Sequence: none loaded yet")
+    return "\n".join(lines)
 
 
 def _session(sid: str) -> Session:
@@ -110,7 +135,7 @@ def set_xlights(body: PathIn) -> dict:
     """Remember where xLights is (picked with Find xLights…)."""
     if not is_xlights(body.path):
         raise HTTPException(400, f"Not xLights: {body.path}")
-    save_setting("xlights", str(Path(body.path)))
+    save_setting("xlights", str(xlights_binary(body.path)))
     return health()
 
 

@@ -21,6 +21,9 @@ def pick(kind: str, start: str = "") -> str:
         here = here.parent if here.parent != here else None
     if native is not None:
         return native(kind, here)
+    import sys
+    if sys.platform == "darwin":
+        return _mac_pick(kind, here)
     import tkinter
     from tkinter import filedialog
     root = tkinter.Tk()
@@ -38,3 +41,15 @@ def pick(kind: str, start: str = "") -> str:
     finally:
         root.destroy()
     return str(Path(got)) if got else ""
+
+
+def _mac_pick(kind: str, here) -> str:
+    """Tk can't open a window off the main thread on macOS (the server's request thread hangs), so ask Finder."""
+    import subprocess
+    prompt = {"folder": "Your xLights show folder", "xlights": "Find xLights"}.get(kind, "Vendor sequence")
+    verb = "choose folder" if kind == "folder" else "choose file"
+    quoted = str(here).replace("\\", "\\\\").replace('"', '\\"') if here else ""     # a folder name may hold a quote
+    loc = f' default location (POSIX file "{quoted}")' if here else ""
+    script = f'tell application "System Events" to activate\nPOSIX path of ({verb} with prompt "{prompt}"{loc})'
+    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True)
+    return r.stdout.strip().rstrip("/") if r.returncode == 0 and r.stdout.strip() else ""

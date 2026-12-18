@@ -25,8 +25,16 @@ def save_setting(key: str, value) -> None:
     (work_dir() / "settings.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
-def is_xlights(path: str | Path) -> bool:
+def xlights_binary(path: str | Path) -> Path:
+    """The program inside a picked path: a Mac's xLights.app is a folder that holds Contents/MacOS/xLights."""
     p = Path(path)
+    if p.suffix.lower() == ".app" and p.is_dir():
+        return p / "Contents" / "MacOS" / "xLights"
+    return p
+
+
+def is_xlights(path: str | Path) -> bool:
+    p = xlights_binary(path)
     return p.is_file() and p.stem.lower() == "xlights"
 
 
@@ -68,7 +76,7 @@ def find_xlights() -> Path | None:
         return Path(env) if Path(env).is_file() else None
     picked = settings().get("xlights")
     if picked and is_xlights(picked):
-        return Path(picked)
+        return xlights_binary(picked)
     candidates: list[Path] = []
     if sys.platform == "win32":
         for root in (os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")):
@@ -76,7 +84,8 @@ def find_xlights() -> Path | None:
                 candidates.append(Path(root) / "xLights" / "xLights.exe")
         candidates += _registry_xlights()
     elif sys.platform == "darwin":
-        candidates.append(Path("/Applications/xLights.app/Contents/MacOS/xLights"))
+        for apps in (Path("/Applications"), Path.home() / "Applications"):
+            candidates.append(apps / "xLights.app" / "Contents" / "MacOS" / "xLights")
     else:
         found = shutil.which("xLights")
         if found:
