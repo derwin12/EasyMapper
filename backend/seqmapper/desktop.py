@@ -79,7 +79,14 @@ def run() -> None:
                                             file_types=("xLights sequences (*.xsqz;*.zip;*.xsq)", "All files (*.*)"))
         return str(got[0]) if got else ""
 
+    def save_dialog(start: str, name: str) -> str:    # the window's own Save As dialog, in front of the app
+        got = window.create_file_dialog(webview.FileDialog.SAVE, directory=start, save_filename=name)
+        if isinstance(got, (list, tuple)):            # pywebview's return shape has varied by version
+            got = got[0] if got else ""
+        return str(got) if got else ""
+
     picker.native = dialog
+    picker.native_save = save_dialog
     store = work_dir() / "window"               # keep the page's remembered show folder between runs
     webview.start(private_mode=False, storage_path=str(store))
     server.should_exit = True                   # the window is closed: the whole app quits, nothing left running

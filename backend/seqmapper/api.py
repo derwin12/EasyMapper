@@ -27,6 +27,10 @@ class PathIn(BaseModel):
     path: str
 
 
+class SaveIn(BaseModel):
+    path: str = ""        # where to start the save dialog; "" lets the server suggest one
+
+
 class AutoMapIn(BaseModel):
     straight_movers: bool | None = None
     ignore: list[str] | None = None
@@ -234,6 +238,22 @@ def download_xmap(sid: str) -> FileResponse:
     path = s.dir / "mapping.xmap"
     write_xmap(s.mapping, path)
     return FileResponse(path, filename="mapping.xmap")
+
+
+@router.post("/sessions/{sid}/xmap/save")
+def save_xmap(sid: str, body: SaveIn) -> dict:
+    """Show the system Save dialog and write the .xmap where the user picks (never a silent Downloads drop)."""
+    s = _session(sid)
+    from .picker import pick_save
+    suggested = body.path or str(s.layout.show_dir / f"{Path(s.song).stem or 'mapping'}.xmap")
+    try:
+        dest = pick_save(suggested)
+    except Exception as e:
+        raise HTTPException(501, f"Cannot open a save dialog here ({e}); type a path and use Load .xmap instead")
+    if not dest:
+        return {"path": None}
+    write_xmap(s.mapping, dest)
+    return {"path": dest}
 
 
 @router.post("/sessions/{sid}/render")

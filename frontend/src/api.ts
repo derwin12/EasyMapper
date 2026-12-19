@@ -29,6 +29,6 @@ export const api = {
   render: (id: string) => call<Session>("POST", `/api/sessions/${id}/render`),
   preview: (id: string) => call<Preview>("GET", `/api/sessions/${id}/preview`),
   shapes: (id: string) => call<Shapes>("GET", `/api/sessions/${id}/shapes`),
-  xmapUrl: (id: string) => `/api/sessions/${id}/xmap`,
+  saveXmap: (id: string) => call<{ path: string | null }>("POST", `/api/sessions/${id}/xmap/save`, { path: "" }),
   downloadUrl: (id: string, kind: "fseq" | "xsq") => `/api/sessions/${id}/download/${kind}`,
 };
