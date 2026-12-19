@@ -19,6 +19,7 @@ export default function App() {
   const [highlight, setHighlight] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
+  const [saved, setSaved] = useState("");
 
   useEffect(() => {
     api.health().then(setHealth).catch((e) => setError(String(e)));
@@ -71,7 +72,7 @@ export default function App() {
     setError("");
     setBusy("Find xLights…");
     try {
-      const { path } = await api.pick("xlights", "C:\\Program Files");
+      const { path } = await api.pick("xlights", health?.xlights || "C:\\Program Files");
       if (path) setHealth(await api.setXlights(path));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -120,6 +121,13 @@ export default function App() {
 
   const setMapping = (m: Mapping) => session && run("", () => api.setMapping(session.id, m));
 
+  // The system's own Save As dialog, so the file lands where the user picks, not a silent Downloads drop.
+  const saveXmap = () => run("Saving .xmap…", async () => {
+    setSaved("");
+    const { path } = await api.saveXmap(session!.id);
+    if (path) setSaved(`Saved ${path}`);
+  });
+
   const r = session?.render;
   const seq = session?.sequence;
   const low = session ? Object.values(session.choices).flat().filter((c) => c.confidence === "low").length : 0;
@@ -131,6 +139,11 @@ export default function App() {
         <div className="brand">{BRAND[1]}<span>{BRAND[2]}</span>{health && <small className="version">v{health.version}</small>}</div>
         <span className="muted small">
           {health === null ? "…" : health.xlights ? `xLights: ${health.xlights}` : "xLights not found"}
+          {health && (
+            <button className="link" disabled={!!busy} onClick={findXlights}>
+              {health.xlights ? "Change…" : "Find xLights…"}
+            </button>
+          )}
         </span>
       </header>
 
@@ -217,9 +230,10 @@ export default function App() {
                 )}
                 <input className="path small-input" value={xmapPath} onChange={(e) => setXmapPath(e.target.value)} placeholder=".xmap path" />
                 <button disabled={!!busy || !xmapPath} onClick={() => run("Loading .xmap…", () => api.loadXmap(session.id, xmapPath.trim()))}>Load .xmap</button>
-                <a className="button" href={api.xmapUrl(session.id)}>Save .xmap</a>
+                <button disabled={!!busy} onClick={saveXmap}>Save .xmap…</button>
               </div>
             </div>
+            {saved && <p className="muted small">{saved}</p>}
             <MappingTable
               sources={seq.sources}
               targets={session.targets}
